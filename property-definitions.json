@@ -55,6 +55,10 @@
     "env": "SERVER_IP",
     "fallback": ""
   },
+  "server-public-ip": {
+    "env": "SERVER_PUBLIC_IP",
+    "fallback": ""
+  },
   "server-udp-ports": {
     "env": "SERVER_UDP_PORTS"
   },
