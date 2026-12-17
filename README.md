@@ -102,6 +102,7 @@ Typically, each property is configured instead by the UPPER_SNAKE_CASE equivalen
 - `SERVER_PORT_V6`
 - `SERVER_IP`
 - `SERVER_UDP_PORTS`
+- `SERVER_PUBLIC_IP`
 - `TRANSPORT`
 - `ENABLE_LAN_VISIBILITY`
 - `VIEW_DISTANCE`
