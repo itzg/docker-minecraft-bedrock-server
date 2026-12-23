@@ -203,7 +203,7 @@ For an example, see [examples/nethernet/compose.yml](examples/nethernet/compose.
 
 ### Using placeholder for public IP
 
-Use one of the following placeholders in `SERVER_UDP_PORTS` to have the container resolve your public IP at startup using https://www.ipify.org/:
+Use one of the following placeholders in `SERVER_UDP_PORTS` or `SERVER_PUBLIC_IP` to have the container resolve your public IP at startup using https://www.ipify.org/:
 - `<public_ip>` : resolves to either IPv4 or IPv6, whichever is resolved by the universal lookup 
 - `<public_ipv4>` : resolves to IPv4 only
 - `<public_ipv6>` : resolves to IPv6 only
