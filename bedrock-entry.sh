@@ -189,40 +189,49 @@ function formatIpPart() {
     fi
 }
 
+## @param varName The name of the environment variable to update
 ## @param placeholder The placeholder to replace (e.g., <public_ip>, <public_ipv4>, <public_ipv6>)
 ## @param publicIp The public IP address to replace the placeholder with. If empty, which will be the case if ipify is unable to resolve the requested address, the function will log an error and exit.
 function replaceIpPlaceholder() {
-  local placeholder="${1:?}"
-  local publicIp="$2"
+  local varName="${1:?}"
+  local placeholder="${2:?}"
+  local publicIp="$3"
 
   if [[ -z "$publicIp" ]]; then
     logError "Unable to resolve public IP for ${placeholder}"
     exit 1
   fi
 
-  logInfo "Replacing ${placeholder} with ${publicIp} in SERVER_UDP_PORTS"
+  logInfo "Replacing ${placeholder} with ${publicIp} in ${varName}"
 
-  SERVER_UDP_PORTS="${SERVER_UDP_PORTS//${placeholder}/$(formatIpPart "$publicIp")}"
-  export SERVER_UDP_PORTS
+  # An IPv6 address needs brackets only where ports follow it
+  if [[ "$varName" == SERVER_UDP_PORTS ]]; then
+    publicIp=$(formatIpPart "$publicIp")
+  fi
+  export "${varName}=${!varName//${placeholder}/${publicIp}}"
 }
 
-## Evaluates the SERVER_UDP_PORTS environment variable and replaces the following placeholders:
+## Evaluates the given environment variable and replaces the following placeholders:
 ## - <public_ip> with the public IP address (IPv4 or IPv6) of the server
 ## - <public_ipv4> with the public IPv4 address of the server
 ## - <public_ipv6> with the public IPv6 address of the server
 ## If one of the specific placeholders does not resolve, then the startup will exit
-function manageServerUdpPorts() {
-  if [[ "$SERVER_UDP_PORTS" == *"<public_ip>"* ]]; then
-    replaceIpPlaceholder "<public_ip>" "$(curl -s https://api64.ipify.org)"
-  elif [[ "$SERVER_UDP_PORTS" == *"<public_ipv4>"* ]]; then
-    replaceIpPlaceholder "<public_ipv4>" "$(curl -s https://api.ipify.org)"
-  elif [[ "$SERVER_UDP_PORTS" == *"<public_ipv6>"* ]]; then
-    replaceIpPlaceholder "<public_ipv6>" "$(curl -s https://api6.ipify.org)"
+## @param varName The name of the environment variable to evaluate
+function managePublicIpPlaceholder() {
+  local varName="${1:?}"
+
+  if [[ "${!varName}" == *"<public_ip>"* ]]; then
+    replaceIpPlaceholder "$varName" "<public_ip>" "$(curl -s https://api64.ipify.org)"
+  elif [[ "${!varName}" == *"<public_ipv4>"* ]]; then
+    replaceIpPlaceholder "$varName" "<public_ipv4>" "$(curl -s https://api.ipify.org)"
+  elif [[ "${!varName}" == *"<public_ipv6>"* ]]; then
+    replaceIpPlaceholder "$varName" "<public_ipv6>" "$(curl -s https://api6.ipify.org)"
   fi
 }
 
 function manageProperties() {
-  manageServerUdpPorts
+  managePublicIpPlaceholder SERVER_UDP_PORTS
+  managePublicIpPlaceholder SERVER_PUBLIC_IP
 
   if [[ -n "$VARIABLES" ]]; then
     echo "Setting variables"
